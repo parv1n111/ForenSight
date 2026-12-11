@@ -1,0 +1,10 @@
+{
+  "vendor_display_name": "Hikvision",
+  "signature": "HIKVISION@HANGZHOU",
+  "note": "Real target vendor. In production this JSON is produced by the actual Hikvision parser (based on the Han et al. filesystem research) reading a raw disk image.",
+  "clips": [
+    { "filename": "ch1_20260812090000.mp4", "start_time": "2026-08-12T09:00:00", "end_time": "2026-08-12T09:20:00", "channel": 1, "deleted": false },
+    { "filename": "ch3_20260812092000.mp4", "start_time": "2026-08-12T09:20:00", "end_time": "2026-08-12T09:40:00", "channel": 3, "deleted": true },
+    { "filename": "ch1_20260812094000.mp4", "start_time": "2026-08-12T09:40:00", "end_time": "2026-08-12T10:00:00", "channel": 1, "deleted": false }
+  ]
+}

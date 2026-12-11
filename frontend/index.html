@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ForenSight — DVR/NVR Forensic Analysis Tool</title>
+<style>
+  :root {
+    --bg-main:   #0B1120;
+    --bg-panel:  #131C2E;
+    --border:    #24304A;
+    --accent:    #3DDC97;
+    --danger:    #FF5C5C;
+    --warn:      #FFB020;
+    --purple:    #9C6FFF;
+    --text-main: #E4E9F2;
+    --text-dim:  #7C8AA5;
+    --font-mono: 'Courier New', monospace;
+    --font-sans: Arial, Helvetica, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    background: var(--bg-main);
+    color: var(--text-main);
+    padding-top: 70px;
+  }
+
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-family: var(--font-mono); font-size: 22px; color: #fff; margin-bottom: 6px; }
+  h3 { font-family: var(--font-mono); font-size: 15px; color: #fff; }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 15px; color: var(--text-main); letter-spacing: 0.03em; white-space: nowrap; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a { font-family: var(--font-sans); font-size: 13px; color: var(--text-dim); text-decoration: none; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-badge { font-family: var(--font-mono); font-size: 11px; color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
+
+  /* ---- SECTIONS ---- */
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  .section-label { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.12em; margin-bottom: 10px; }
+  .section-sub { color: var(--text-dim); max-width: 560px; font-size: 14px; line-height: 1.6; margin-top: 6px; margin-bottom: 20px; }
+
+  /* ---- HOW IT WORKS ---- */
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 24px; }
+  .flow-step { background: var(--bg-panel); padding: 24px 20px; }
+  .flow-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
+  .flow-title { font-family: var(--font-mono); font-size: 14px; color: #fff; margin-bottom: 8px; }
+  .flow-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+
+  /* ---- LIVE DEMO ---- */
+  .demo-shell { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 20px; }
+  .demo-topbar { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--bg-main); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: var(--danger); }
+  .dot-y { background: var(--warn); }
+  .dot-g { background: var(--accent); }
+  .demo-title-bar { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin-left: 6px; }
+  .demo-body { display: grid; grid-template-columns: 240px 1fr; min-height: 480px; }
+  .demo-sidebar { border-right: 1px solid var(--border); padding: 18px 0; overflow-y: auto; max-height: 560px; }
+  .demo-sidebar-section { padding: 0 16px 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .demo-sidebar-section:last-child { border-bottom: none; }
+  .demo-sidebar-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em; margin-bottom: 10px; }
+  .demo-input { width: 100%; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); font-family: var(--font-mono); font-size: 12px; padding: 8px 10px; margin-bottom: 8px; border-radius: 4px; }
+  .demo-btn { width: 100%; margin-top: 8px; font-family: var(--font-mono); font-size: 12px; padding: 9px; border: none; border-radius: 4px; cursor: pointer; }
+  .demo-btn-cyan { background: var(--accent); color: var(--bg-main); }
+  .demo-btn-red { background: var(--danger); color: #fff; }
+  .demo-btn-neutral { background: var(--border); color: var(--text-main); }
+  .demo-btn:hover { opacity: 0.85; }
+  .demo-log { padding: 18px 20px; font-family: var(--font-mono); font-size: 12px; line-height: 1.8; overflow-y: auto; max-height: 560px; }
+  .log-cyan  { color: var(--accent); }
+  .log-white { color: #fff; }
+  .log-dim   { color: var(--text-dim); }
+  .log-red   { color: var(--danger); }
+
+  /* ---- IDENTIFICATION CONFIDENCE BARS ---- */
+  .identify-results { margin-top: 10px; }
+  .identify-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-family: var(--font-mono); font-size: 10px; }
+  .identify-vendor-name { width: 62px; color: var(--text-dim); flex-shrink: 0; }
+  .identify-bar-track { flex: 1; background: var(--bg-main); border: 1px solid var(--border); border-radius: 3px; height: 8px; overflow: hidden; }
+  .identify-bar-fill { height: 100%; background: var(--text-dim); }
+  .identify-pct { width: 34px; text-align: right; color: var(--text-dim); flex-shrink: 0; }
+  .identify-top .identify-vendor-name,
+  .identify-top .identify-pct { color: var(--accent); font-weight: bold; }
+  .identify-top .identify-bar-fill { background: var(--accent); }
+
+  /* ---- LEDGER TABLE ---- */
+  #verifyResult { padding: 10px 14px; border-radius: 6px; margin: 16px 0 10px; font-weight: bold; font-size: 13px; }
+  .ok  { background: rgba(61,220,151,0.12); color: var(--accent); border: 1px solid var(--accent); }
+  .bad { background: rgba(255,92,92,0.12); color: var(--danger); border: 1px solid var(--danger); }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; background: var(--bg-panel); border: 1px solid var(--border); }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; font-size: 11px; text-align: left; word-break: break-all; color: var(--text-main); font-family: var(--font-mono); }
+  th { background: var(--bg-main); color: var(--text-dim); }
+
+  /* ---- MODULES ---- */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 18px; margin-top: 24px; }
+  .module-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 22px; }
+  .module-icon { font-size: 22px; margin-bottom: 12px; display: block; }
+  .module-name { font-family: var(--font-mono); font-size: 14px; color: #fff; margin-bottom: 10px; }
+  .module-desc { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; margin-bottom: 14px; }
+  .module-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: 3px; }
+  .tag-cyan   { background: rgba(61,220,151,0.12); color: var(--accent); border: 1px solid var(--accent); }
+  .tag-orange { background: rgba(255,176,32,0.12); color: var(--warn); border: 1px solid var(--warn); }
+  .tag-purple { background: rgba(156,111,255,0.12); color: var(--purple); border: 1px solid var(--purple); }
+  .tag-red    { background: rgba(255,92,92,0.12); color: var(--danger); border: 1px solid var(--danger); }
+
+  /* ---- ARCHITECTURE ---- */
+  .arch-diagram { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 26px; font-family: var(--font-mono); font-size: 13px; color: var(--text-main); line-height: 2; white-space: pre; overflow-x: auto; margin-top: 20px; }
+  .arch-dim { color: var(--text-dim); }
+
+  .report-box {
+    margin-top: 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--text-main);
+    white-space: pre-wrap;
+  }
+  .report-box:empty { display: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">ForenSight<span>DVR</span></div>
+  <div class="nav-links">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#live-demo">Live Demo</a>
+    <a href="#modules">Modules</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#report">Report</a>
+  </div>
+  <div class="nav-badge">SIH 26150 · NTRO</div>
+</nav>
+
+<h1 style="margin-top: 40px;">DVR/NVR Forensic Analysis Tool — Prototype</h1>
+<p class="section-sub">Multi-vendor evidence acquisition, recovery, and chain-of-custody verification for Hikvision, Dahua, CP Plus, and TP-Link.</p>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how-it-works">
+  <div class="section-label">HOW IT WORKS</div>
+  <h2>From Raw Evidence to Verified Report</h2>
+  <div class="flow-grid">
+    <div class="flow-step">
+      <div class="flow-num">01</div>
+      <div class="flow-title">Select Sample</div>
+      <div class="flow-desc">Choose the DVR/NVR vendor whose evidence you want to analyze.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">02</div>
+      <div class="flow-title">Identify &amp; Parse</div>
+      <div class="flow-desc">The signature is matched to a vendor and its proprietary format is decoded.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">03</div>
+      <div class="flow-title">Recover &amp; Hash</div>
+      <div class="flow-desc">Deleted clips are recovered and every artifact is cryptographically hashed.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">04</div>
+      <div class="flow-title">Verify &amp; Report</div>
+      <div class="flow-desc">Every action is written to the blockchain ledger and compiled into a report.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE DEMO ============ -->
+<section id="live-demo">
+  <div class="section-label">LIVE DEMO</div>
+  <h2>Run The Pipeline</h2>
+  <p class="section-sub">This is a fully working demo — it calls a real backend, computes real hashes, and writes to a real blockchain ledger.</p>
+
+  <div class="demo-shell">
+    <div class="demo-topbar">
+      <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+      <span class="demo-title-bar">ForenSight — Unified Analysis Platform v1.0 — PS-26150</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-sidebar">
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 1 — DEVICE IDENTIFICATION</div>
+          <input type="file" id="footageFile" class="demo-input" />
+          <button class="demo-btn demo-btn-cyan" onclick="identifyDevice()">📤 Upload &amp; Identify</button>
+          <div id="identifyResults" class="identify-results"></div>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 2 — FORENSIC ACQUISITION</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('acquisition','Forensic Acquisition')">💾 Acquire Forensic Image</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 3 — VENDOR PARSING</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('parse','Vendor Parsing')">🧩 Parse Proprietary Format</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 4 — RECOVERY</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('recover','Deleted Footage Recovery')">🗂 Recover Deleted Footage</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 5 — TIMELINE</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('timeline','Timeline Normalization')">⏱ Normalize Timeline</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 6 — AI VIDEO ANALYSIS</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('ai','AI Video Analysis')">🤖 Run AI Analysis</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 7 — INTEGRITY &amp; LEDGER</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('hash','Hashing &amp; Blockchain Ledger')">🔐 Hash + Write to Ledger</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">MODULE 8 — REPORT</div>
+          <button class="demo-btn demo-btn-cyan" onclick="runModule('report','Forensic Report')">📄 Generate Report</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">RUN EVERYTHING</div>
+          <button class="demo-btn demo-btn-neutral" onclick="runAll()">▶ Run Full Pipeline</button>
+        </div>
+
+        <div class="demo-sidebar-section">
+          <div class="demo-sidebar-label">LEDGER TOOLS</div>
+          <button class="demo-btn demo-btn-cyan" onclick="loadLedger()">↻ Refresh Ledger</button>
+          <button class="demo-btn demo-btn-cyan" onclick="verifyChain()">✓ Verify Integrity</button>
+          <button class="demo-btn demo-btn-red" onclick="tamperDemo()">⚠ Tamper Demo</button>
+          <button class="demo-btn demo-btn-neutral" onclick="resetAll()">Reset</button>
+        </div>
+
+      </div>
+
+      <div class="demo-log" id="stages">
+        <span class="log-dim">System ready. Select a vendor and click "Identify &amp; Run Pipeline" to begin.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 32px;">Blockchain Chain-of-Custody Ledger</h3>
+  <div id="verifyResult"></div>
+  <table id="ledgerTable">
+    <thead><tr><th>#</th><th>Action</th><th>Actor</th><th>Artifact Hash</th><th>Previous Hash</th><th>Block Hash</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section id="modules">
+  <div class="section-label">MODULES</div>
+  <h2>Seven-Stage Forensic Pipeline</h2>
+  <div class="modules-grid">
+
+    <div class="module-card">
+      <span class="module-icon">🔍</span>
+      <div class="module-name">Module 1 — Device Identification</div>
+      <div class="module-desc">Scans the image at known fixed offsets for vendor filesystem signatures to determine the source vendor and format version.</div>
+      <div class="module-tags"><span class="tag tag-cyan">Signature scan</span><span class="tag tag-cyan">Hikvision</span><span class="tag tag-cyan">Dahua / CP Plus</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">🧩</span>
+      <div class="module-name">Module 2 — Vendor-Specific Parsing</div>
+      <div class="module-desc">Decodes each vendor's proprietary filesystem and metadata structure into a normalized internal record format.</div>
+      <div class="module-tags"><span class="tag tag-cyan">HIKVISION@HANGZHOU</span><span class="tag tag-cyan">DHFS4.1</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">🗂️</span>
+      <div class="module-name">Module 3 — Recovery &amp; Extraction</div>
+      <div class="module-desc">Recovers deleted or partially overwritten recordings via signature-based file carving.</div>
+      <div class="module-tags"><span class="tag tag-orange">File carving</span><span class="tag tag-orange">Deleted footage</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">⏱️</span>
+      <div class="module-name">Module 4 — Timeline Normalization</div>
+      <div class="module-desc">Converts per-device timestamps to a common reference and correlates events across camera channels.</div>
+      <div class="module-tags"><span class="tag tag-cyan">UTC sync</span><span class="tag tag-cyan">Multi-camera</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">🔐</span>
+      <div class="module-name">Module 5 — Hashing</div>
+      <div class="module-desc">Generates MD5 and SHA-256 hashes for every extracted artifact.</div>
+      <div class="module-tags"><span class="tag tag-cyan">MD5</span><span class="tag tag-cyan">SHA-256</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">⛓️</span>
+      <div class="module-name">Module 6 — Blockchain Ledger</div>
+      <div class="module-desc">Writes every hash and custody action as a linked block on a permissioned blockchain — tampering breaks the chain.</div>
+      <div class="module-tags"><span class="tag tag-purple">Permissioned</span><span class="tag tag-purple">Tamper-evident</span></div>
+    </div>
+
+    <div class="module-card">
+      <span class="module-icon">📄</span>
+      <div class="module-name">Module 7 — Forensic Report</div>
+      <div class="module-desc">Compiles findings, timeline, hashes, and custody records into a standardized report.</div>
+      <div class="module-tags"><span class="tag tag-red">PDF report</span><span class="tag tag-red">Chain of custody</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section id="architecture">
+  <div class="section-label">ARCHITECTURE</div>
+  <h2>System Architecture</h2>
+  <div class="arch-diagram">Raw Disk Image
+   │
+   ▼
+Device Identification <span class="arch-dim">(signature scan)</span>
+   │
+   ▼
+Vendor-Specific Parsing <span class="arch-dim">── Hikvision · Dahua / CP Plus · TP-Link (planned)</span>
+   │
+   ▼
+Recovery &amp; Extraction <span class="arch-dim">(deleted footage)</span>
+   │
+   ▼
+Timeline Normalization
+   │
+   ▼
+Hashing <span class="arch-dim">(MD5 / SHA-256)</span>
+   │
+   ▼
+Blockchain Ledger <span class="arch-dim">(permissioned)</span>
+   │
+   ▼
+Forensic Report</div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section id="report">
+  <div class="section-label">REPORT</div>
+  <h2>Forensic Report</h2>
+  <p class="section-sub">Generates a summary report from whatever vendor you last identified in the Live Demo section above.</p>
+  <button class="demo-btn demo-btn-cyan" style="width:220px;" onclick="generateReport()">📄 Generate Full Report</button>
+  <div id="reportBox" class="report-box"></div>
+</section>
+
+<script>
+const API = "";  // relative — works on localhost AND on your public Replit URL
+
+let currentVendor = null;
+
+function log(html) {
+  const el = document.getElementById('stages');
+  el.innerHTML += html + '<br>';
+  el.scrollTop = el.scrollHeight;
+}
+function logLine() {
+  log('<span class="log-dim">──────────────────────────────────────</span>');
+}
+
+function vendorLabel(v) {
+  return { dahua: "Dahua", hikvision: "Hikvision", cpplus: "CP Plus", tplink: "TP-Link" }[v] || v;
+}
+
+function renderIdentifyResults(scores, top) {
+  const container = document.getElementById('identifyResults');
+  container.innerHTML = '';
+  const order = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  order.forEach(([vendor, pct]) => {
+    const row = document.createElement('div');
+    row.className = 'identify-row' + (vendor === top ? ' identify-top' : '');
+    row.innerHTML = `
+      <span class="identify-vendor-name">${vendorLabel(vendor)}</span>
+      <span class="identify-bar-track"><span class="identify-bar-fill" style="width:${pct}%"></span></span>
+      <span class="identify-pct">${pct}%</span>
+    `;
+    container.appendChild(row);
+  });
+}
+
+async function identifyDevice() {
+  const fileInput = document.getElementById('footageFile');
+  if (!fileInput.files.length) {
+    log('<span class="log-red">Please choose a footage file first.</span>');
+    return;
+  }
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  logLine();
+  log('<span class="log-cyan">IDENTIFYING DEVICE...</span>');
+
+  const res = await fetch(`${API}/api/identify`, { method: "POST", body: formData });
+  const data = await res.json();
+  if (data.error) {
+    log(`<span class="log-red">${data.error}</span>`);
+    return;
+  }
+  currentVendor = data.top_vendor;
+  renderIdentifyResults(data.scores, data.top_vendor);
+  log(`<span class="log-white">✓ Best match:</span> <span class="log-dim">${vendorLabel(currentVendor)} (${data.scores[currentVendor]}%)</span>`);
+  logLine();
+}
+
+async function runModule(moduleKey, label) {
+  if (!currentVendor) {
+    log('<span class="log-red">Run "Upload &amp; Identify" first so the pipeline knows which vendor to use.</span>');
+    return;
+  }
+  log(`<span class="log-cyan">${label.toUpperCase()}...</span>`);
+  const res = await fetch(`${API}/api/module/${moduleKey}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vendor: currentVendor }),
+  });
+  const data = await res.json();
+  if (data.error) {
+    log(`<span class="log-red">${data.error}</span>`);
+    return;
+  }
+  data.result.split('\n').forEach(line => {
+    if (line === '') {
+      log('');
+    } else {
+      log(`<span class="log-dim">${line}</span>`);
+    }
+  });
+  if (moduleKey === "hash") loadLedger();
+  if (moduleKey === "hash") loadLedger();
+}
+
+async function runAll() {
+  if (!currentVendor) {
+    log('<span class="log-red">Run "Upload &amp; Identify" first.</span>');
+    return;
+  }
+  const modules = [
+    ["acquisition", "Forensic Acquisition"],
+    ["parse", "Vendor Parsing"],
+    ["recover", "Deleted Footage Recovery"],
+    ["timeline", "Timeline Normalization"],
+    ["ai", "AI Video Analysis"],
+    ["hash", "Hashing & Blockchain Ledger"],
+    ["report", "Forensic Report"],
+  ];
+  logLine();
+  for (const [key, label] of modules) {
+    await runModule(key, label);
+  }
+  logLine();
+}
+
+async function generateReport() {
+  const box = document.getElementById("reportBox");
+  if (!currentVendor) {
+    box.textContent = 'Run "Upload & Identify" in the Live Demo section first.';
+    return;
+  }
+  const res = await fetch(`${API}/api/module/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vendor: currentVendor }),
+  });
+  const data = await res.json();
+  const ledgerRes = await fetch(`${API}/api/ledger`);
+  const blocks = await ledgerRes.json();
+
+  box.textContent =
+    "FORENSIC REPORT\n" +
+    "================\n" +
+    `Vendor identified: ${vendorLabel(currentVendor)}\n` +
+    `Summary: ${data.result}\n` +
+    `Chain-of-custody blocks recorded: ${blocks.length}\n` +
+    `Report generated: ${new Date().toLocaleString()}`;
+}
+
+async function loadLedger() {
+  const res = await fetch(`${API}/api/ledger`);
+  const blocks = await res.json();
+  const tbody = document.querySelector("#ledgerTable tbody");
+  tbody.innerHTML = "";
+  blocks.forEach(b => {
+    tbody.innerHTML += `<tr>
+      <td>${b.index}</td>
+      <td>${b.action}</td>
+      <td>${b.actor}</td>
+      <td>${b.artifact_hash.slice(0, 16)}...</td>
+      <td>${b.previous_hash.slice(0, 16)}...</td>
+      <td>${b.hash.slice(0, 16)}...</td>
+    </tr>`;
+  });
+}
+
+async function verifyChain() {
+  const res = await fetch(`${API}/api/verify`);
+  const data = await res.json();
+  const div = document.getElementById("verifyResult");
+  div.textContent = data.message;
+  div.className = data.valid ? "ok" : "bad";
+}
+
+async function tamperDemo() {
+  await fetch(`${API}/api/tamper`, { method: "POST" });
+  loadLedger();
+  verifyChain();
+}
+
+async function resetAll() {
+  await fetch(`${API}/api/reset`, { method: "POST" });
+  currentVendor = null;
+  document.getElementById("stages").innerHTML = '<span class="log-dim">System ready. Upload a footage file and click "Upload &amp; Identify" to begin.</span>';
+  document.getElementById("identifyResults").innerHTML = "";
+  document.getElementById("verifyResult").textContent = "";
+  document.getElementById("verifyResult").className = "";
+  loadLedger();
+}
+
+loadLedger();
+</script>
+
+</body>
+</html>

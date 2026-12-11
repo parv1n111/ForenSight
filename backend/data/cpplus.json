@@ -1,0 +1,9 @@
+{
+  "vendor_display_name": "CP Plus",
+  "signature": "DHFS4.1 (Dahua-derived)",
+  "note": "CP Plus is a confirmed Dahua OEM reseller \u2014 many models share Dahua's filesystem and container format.",
+  "clips": [
+    { "filename": "CH01_20260814_100000.dav", "start_time": "2026-08-14T10:00:00", "end_time": "2026-08-14T10:20:00", "channel": 1, "deleted": false },
+    { "filename": "CH02_20260814_102000.dav", "start_time": "2026-08-14T10:20:00", "end_time": "2026-08-14T10:40:00", "channel": 2, "deleted": false }
+  ]
+}

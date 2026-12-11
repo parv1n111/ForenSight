@@ -1,0 +1,8 @@
+{
+  "vendor_display_name": "TP-Link VIGI",
+  "signature": "VIGI proprietary (no public reverse-engineering found)",
+  "note": "TP-Link VIGI uses its own software line with no confirmed public documentation of its on-disk format. Supported at device-identification level only in this prototype.",
+  "clips": [
+    { "filename": "vigi_ch1_clip01.mp4", "start_time": "2026-08-15T08:00:00", "end_time": "2026-08-15T08:10:00", "channel": 1, "deleted": false }
+  ]
+}
