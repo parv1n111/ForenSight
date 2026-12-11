@@ -1,16 +1,11 @@
 \# ForenSight
 
-
-
 Multi-vendor DVR/NVR forensic analysis platform with a blockchain chain of
 
 custody. Built for Smart India Hackathon, Problem Statement 26150 (NTRO).
 
 
-
 \## The problem
-
-
 
 DVR/NVR brands (Hikvision, Dahua, CP Plus, TP-Link and others) store footage
 
@@ -19,14 +14,9 @@ in proprietary formats, so investigators need a different tool for each brand.
 That slows investigations and makes evidence harder to defend in court.
 
 
-
 \## What ForenSight does
 
-
-
 One pipeline for any supported vendor:
-
-
 
 1\. Device identification - scans file signatures and scores each vendor by confidence
 
@@ -44,17 +34,12 @@ One pipeline for any supported vendor:
 
 8\. Forensic report - findings, hashes and chain of custody in one record
 
-
-
 Tamper demo: modify a block, click Verify Integrity, and the chain is
 
 reported INVALID with the exact block that was altered.
 
 
-
 \## Tech stack
-
-
 
 \- Backend: Python, Flask, Flask-CORS, hashlib (MD5, SHA-256)
 
@@ -65,10 +50,7 @@ reported INVALID with the exact block that was altered.
 \- Data: JSON files in backend/data/ per vendor
 
 
-
 \## How to run
-
-
 
 1\. Open a terminal in the backend folder
 
@@ -79,24 +61,12 @@ reported INVALID with the exact block that was altered.
 4\. Open http://127.0.0.1:5000 in your browser
 
 
-
 \## Prototype note
 
-
-
-This is a hackathon prototype. Vendor parsing output is simulated using the
-
-JSON files in backend/data/, standing in for a real proprietary-format parser,
-
-and the AI analysis results are scripted demo output. Hashing, the blockchain
-
-ledger and tamper detection are working code.
-
+This is a hackathon prototype. Vendor parsing output is simulated using the JSON files in backend/data/, standing in for a real proprietary-format parser, and the AI analysis results are scripted demo output. Hashing, the blockchain ledger and tamper detection are working code.
 
 
 \## Future scope
-
-
 
 \- Real disk-image parsers for Hikvision and Dahua
 
@@ -107,10 +77,7 @@ ledger and tamper detection are working code.
 \- Face recognition across cameras and cloud deployment
 
 
-
 \## Team
-
-
 
 Parvini Gupta,Mitali Bajam,Saranya Venna,Rudransh Pandey,Sahasra,Vivaan Singh, Symbiosis Institute of Technology, Hyderabad
 
